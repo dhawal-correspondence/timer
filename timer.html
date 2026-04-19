@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Persistent Timer</title>
+
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+  }
+
+  #timerBox {
+    position: fixed;
+    left: 80vw;
+    top: 80vh;
+    transform: translate(-50%, -50%);
+    background: black;
+    color: white;
+    padding: 12px 18px;
+    font-size: 16px;
+    border-radius: 10px;
+    z-index: 9999;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  }
+</style>
+</head>
+
+<body>
+
+<div id="timerBox">
+  ⏱ Time Elapsed: <span id="timer">00:00</span>
+</div>
+
+<script>
+(function () {
+
+  const STORAGE_KEY = "PROCUREMENT_TEST_START_TIME";
+  const MAX_TIME = 1800; // 30 minutes (optional)
+
+  // Initialize start time ONLY ONCE
+  let startTime = localStorage.getItem(STORAGE_KEY);
+
+  if (!startTime) {
+    startTime = Date.now();
+    localStorage.setItem(STORAGE_KEY, startTime);
+  } else {
+    startTime = parseInt(startTime);
+  }
+
+  function formatTime(seconds) {
+    let mins = Math.floor(seconds / 60);
+    let secs = seconds % 60;
+
+    return (
+      (mins < 10 ? "0" : "") + mins + ":" +
+      (secs < 10 ? "0" : "") + secs
+    );
+  }
+
+  function updateTimer() {
+    const now = Date.now();
+    const elapsed = Math.floor((now - startTime) / 1000);
+
+    document.getElementById("timer").innerText = formatTime(elapsed);
+
+    // 🔥 Visual pressure (optional)
+    if (elapsed > 1200) {
+      document.getElementById("timerBox").style.background = "red";
+    }
+
+    // ⛔ Hard stop (optional)
+    if (elapsed >= MAX_TIME) {
+      document.body.innerHTML = "<h2 style='color:red;text-align:center;margin-top:40vh;'>Time Over</h2>";
+    }
+  }
+
+  // Update every second
+  setInterval(updateTimer, 1000);
+
+})();
+</script>
+
+</body>
+</html>
